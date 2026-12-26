@@ -1,0 +1,63 @@
+{
+  "manifest_version": 3,
+  "name": "Playerok Heelper",
+  "version": "1.0.7",
+  "description": "Калькулятор комиссий Playerok и конвертер валют в боковой панели Firefox.",
+  "author": "Playerok Heelper",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "playerok-heelper@example.com",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ],
+        "optional": []
+      }
+    }
+  },
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "action": {
+    "default_title": "Открыть панель Playerok Heelper",
+    "default_icon": {
+      "16": "icons/icon.svg",
+      "32": "icons/icon.svg"
+    }
+  },
+  "sidebar_action": {
+    "default_title": "Playerok Heelper",
+    "default_panel": "sidebar.html",
+    "default_icon": {
+      "16": "icons/icon.svg",
+      "32": "icons/icon.svg",
+      "48": "icons/icon.svg"
+    }
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "permissions": [
+    "storage",
+    "clipboardWrite",
+    "notifications"
+  ],
+  "commands": {
+    "_execute_sidebar_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+S"
+      },
+      "description": "Открыть боковую панель Playerok Heelper"
+    },
+    "open-calculator": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+C"
+      },
+      "description": "Открыть вкладку «Расчет стоимости»"
+    }
+  }
+}

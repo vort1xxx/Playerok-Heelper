@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<!--
+  sidebar.html — разметка боковой панели Playerok Heelper.
+  Три вкладки: Расчёт стоимости, Конвертер, Настройки.
+  Скрипты подключаются как ES-модули: глобальных переменных нет.
+-->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Playerok Heelper</title>
+  <link rel="stylesheet" href="sidebar.css">
+</head>
+<body>
+
+  <!-- Спрайт SVG-иконок: используется через <use href="#id"> -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-templates" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8 9h8M8 13h8M8 17h5"/></g></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><rect x="8.5" y="6" width="7" height="3.4" rx="1.2"/><path d="M8.6 13.4h.1M12.9 13.4h.1M15.4 13.4h.1M8.6 17.4h.1M12.9 17.4h.1M15.4 17.4h.1"/></g></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></g></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5 21 21"/></g></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10M7.5 9 12 13.5 16.5 9"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></g></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13V3M7.5 7.5 12 3l4.5 4.5"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></g></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></g></symbol>
+    <symbol id="i-duplicate" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/><path d="M14.5 12v5M12 14.5h5"/></g></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.12 2.12 0 0 0-3-3L5 17z"/><path d="M13.5 6.5l3 3"/></g></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/></g></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-exchange" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3.5 7.5 7 11"/><path d="M3.5 7.5H15"/><path d="M17 13l3.5 3.5L17 20"/><path d="M20.5 16.5H9"/></g></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6.2L3.5 8.5"/><path d="M3.5 4v4.5H8"/><path d="M12 8v4.6l3 1.8"/></g></symbol>
+  </svg>
+
+  <div class="app">
+
+    <!-- Шапка -->
+    <header class="topbar">
+      <div class="topbar__brand">
+        <span class="topbar__logo" aria-hidden="true">
+          <svg viewBox="0 0 96 96"><image href="icons/icon.svg" width="96" height="96"/></svg>
+        </span>
+        <div class="topbar__titles">
+          <h1>Playerok Heelper</h1>
+          <p>Расчёты продавца</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+
+      <!-- Вертикальное меню -->
+      <nav class="sidenav" id="sidenav" aria-label="Разделы панели">
+        <button class="sidenav__item is-active" type="button" data-tab="calculator" title="Расчёт стоимости">
+          <span class="sidenav__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calc"/></svg></span>
+          <span class="sidenav__label">Калькулятор</span>
+        </button>
+        <button class="sidenav__item" type="button" data-tab="currency" title="Конвертер валют">
+          <span class="sidenav__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-exchange"/></svg></span>
+          <span class="sidenav__label">Конвертер</span>
+        </button>
+        <button class="sidenav__item" type="button" data-tab="settings" title="Настройки">
+          <span class="sidenav__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg></span>
+          <span class="sidenav__label">Настройки</span>
+        </button>
+        <div class="sidenav__spacer"></div>
+        <p class="sidenav__hint">Ctrl+Shift+S — открыть/скрыть панель</p>
+      </nav>
+
+      <!-- Контент -->
+      <main class="content">
+
+        <!-- ============ Вкладка: Расчёт стоимости ============ -->
+        <section class="view is-active" id="view-calculator">
+          <div class="view-head">
+            <div>
+              <h2>Расчёт стоимости</h2>
+              <p class="view-sub">Сколько остаётся после расходов</p>
+            </div>
+            <button id="calcReset" class="btn btn--ghost" type="button" title="Сбросить расчет">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+              Сбросить
+            </button>
+          </div>
+
+          <div class="calc-card">
+            <label class="field-label" for="calcAmount">Сумма продажи, ₽</label>
+            <div class="amount-field">
+              <input id="calcAmount" class="input amount-field__input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="845">
+              <span class="amount-field__suffix">₽</span>
+            </div>
+
+            <span class="fee-label">Комиссия площадки</span>
+            <div class="fee-switch" role="radiogroup" aria-label="Комиссия площадки">
+              <label class="fee-switch__option">
+                <input type="radio" name="feePercent" value="10" checked>
+                <span>10%</span>
+              </label>
+              <label class="fee-switch__option">
+                <input type="radio" name="feePercent" value="20">
+                <span>20%</span>
+              </label>
+            </div>
+
+            <div class="extra-deduct">
+              <label class="field-label" for="extraDeduct">Стоимость закупки, ₽</label>
+              <div class="amount-field amount-field--sm">
+                <input id="extraDeduct" class="input amount-field__input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="500">
+                <span class="amount-field__suffix">₽</span>
+              </div>
+              <p class="hint hint--static">Стоимость закупки вычитается из суммы после комиссий.</p>
+            </div>
+
+            <div class="final" id="calcFinalBox">
+              <span>Чистая прибыль</span>
+              <strong id="calcFinal">0,00 ₽</strong>
+            </div>
+            <div class="breakdown" aria-live="polite">
+              <div class="breakdown__row"><span>Маржа от цены продажи</span><strong id="calcMargin">—</strong></div>
+            </div>
+
+            <p class="hint" id="calcHint" hidden>Минимальная сумма для работы таблицы комиссий — 90 ₽. Сейчас применена самая низкая ступень таблицы.</p>
+          </div>
+        </section>
+
+        <!-- ============ Вкладка: Конвертер валют (своя логика в currency.js) ============ -->
+        <section class="view" id="view-currency">
+          <div class="view-head">
+            <div>
+              <h2>Конвертер валют</h2>
+              <p class="view-sub">Рубли, доллары и тенге</p>
+            </div>
+          </div>
+
+          <div class="calc-card currency-card" id="currencyRoot">
+
+            <div class="currency-row">
+              <input id="currencyAmount" class="input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Сумма, например 1 000">
+              <div class="segmented" id="currencySource" role="radiogroup" aria-label="Исходная валюта">
+                <button class="segmented__item is-active" type="button" data-currency="RUB" aria-pressed="true">₽ РУБ</button>
+                <button class="segmented__item" type="button" data-currency="USD" aria-pressed="false">$ USD</button>
+                <button class="segmented__item" type="button" data-currency="KZT" aria-pressed="false">₸ KZT</button>
+              </div>
+            </div>
+
+            <div class="currency-results">
+              <button class="currency-results__item is-source" type="button" data-currency="RUB" title="Нажмите, чтобы скопировать">
+                <span>Рубли</span><strong id="currencyOutRUB">—</strong>
+              </button>
+              <button class="currency-results__item" type="button" data-currency="USD" title="Нажмите, чтобы скопировать">
+                <span>Доллары</span><strong id="currencyOutUSD">—</strong>
+              </button>
+              <button class="currency-results__item" type="button" data-currency="KZT" title="Нажмите, чтобы скопировать">
+                <span>Тенге</span><strong id="currencyOutKZT">—</strong>
+              </button>
+            </div>
+
+            <details class="rates-editor">
+              <summary>Курсы валют</summary>
+              <div class="rates-editor__grid">
+                <label class="rates-editor__row">
+                  <span>1 $ =</span>
+                  <input id="rateUSD" class="input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">
+                  <span>₽</span>
+                </label>
+                <label class="rates-editor__row">
+                  <span>1 ₽ =</span>
+                  <input id="rateRUB" class="input" type="text" value="1" disabled aria-readonly="true" title="Базовая валюта">
+                  <span>₽</span>
+                </label>
+                <label class="rates-editor__row">
+                  <span>1 ₸ =</span>
+                  <input id="rateKZT" class="input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">
+                  <span>₽</span>
+                </label>
+              </div>
+              <p class="hint hint--static">Курсы сохраняются автоматически в хранилище расширения. Внешние API не используются.</p>
+              <button id="resetRatesBtn" class="btn btn--ghost btn--sm" type="button">Вернуть стандартные курсы</button>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ Вкладка: Настройки ============ -->
+        <section class="view" id="view-settings">
+          <div class="view-head">
+            <div>
+              <h2>Настройки</h2>
+              <p class="view-sub">Настройки боковой панели</p>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="setting-row">
+              <div class="setting-row__text">
+                <h4>Размер шрифта</h4>
+                <p>Масштаб текста во всей панели</p>
+              </div>
+              <div class="setting-row__control">
+                <input id="settingFontSize" class="range" type="range" min="60" max="150" step="5" aria-label="Размер шрифта">
+                <span class="setting-row__badge" id="settingFontSizeValue">100%</span>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-row__text">
+                <h4>Размер панели</h4>
+                <p>Общий масштаб интерфейса (элементы и отступы)</p>
+              </div>
+              <div class="setting-row__control">
+                <input id="settingPanelScale" class="range" type="range" min="70" max="140" step="5" aria-label="Размер панели">
+                <span class="setting-row__badge" id="settingPanelScaleValue">100%</span>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-row__text">
+                <h4>Скорость анимаций</h4>
+                <p>0% — плавные переходы полностью отключены</p>
+              </div>
+              <div class="setting-row__control">
+                <input id="settingAnimationSpeed" class="range" type="range" min="0" max="200" step="10" aria-label="Скорость анимаций">
+                <span class="setting-row__badge" id="settingAnimationSpeedValue">100%</span>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-row__text">
+                <h4>Автоматическое сохранение</h4>
+                <p>Запоминать сумму, комиссию и вычет калькулятора</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingAutoSave" checked>
+                <span class="switch__track" aria-hidden="true"><span class="switch__knob"></span></span>
+                <span class="switch__label" aria-hidden="true">Вкл</span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-row__text">
+                <h4>Меню справа</h4>
+                <p>Перенести вертикальное меню панели на правую сторону</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingMenuSide">
+                <span class="switch__track" aria-hidden="true"><span class="switch__knob"></span></span>
+                <span class="switch__label" aria-hidden="true">Вкл</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="settings-group__title">Горячие клавиши</h3>
+            <table class="hotkeys">
+              <tbody>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>Открыть/скрыть боковую панель</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd></td><td>Вкладка «Расчёт стоимости»</td></tr>
+              </tbody>
+            </table>
+            <p class="hint hint--static">Сочетания можно переназначить: «Дополнения» (about:addons) → шестеренка → «Управление горячими клавишами».</p>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="settings-group__title">Данные</h3>
+            <div class="settings-group__actions">
+              <button id="exportAllBtn" class="btn btn--secondary" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-export"/></svg>
+                Экспорт всех данных
+              </button>
+              <button id="importAllBtn" class="btn btn--secondary" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-import"/></svg>
+                Импорт всех данных
+              </button>
+              <input type="file" id="settingsFileInput" accept="application/json,.json" hidden>
+            </div>
+            <p class="hint hint--static">Импортируются данные из резервной копии, включая настройки и курсы валют. Перед импортом текущие данные сохраняются.</p>
+            <p class="hint hint--static" id="backupInfo">Резервных копий пока нет.</p>
+            <div class="settings-group__actions">
+              <button id="restoreBackupBtn" class="btn btn--ghost" type="button" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-history"/></svg>
+                Восстановить резервную копию
+              </button>
+              <button id="resetSettingsBtn" class="btn btn--danger-ghost" type="button">Сбросить настройки</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Контейнер toast-уведомлений -->
+    <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="sidebar.js"></script>
+</body>
+</html>
