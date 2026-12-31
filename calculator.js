@@ -111,7 +111,7 @@ export class CalculatorView {
       feeRadios: [...this.root.querySelectorAll('input[name="feePercent"]')],
       extra: this.root.querySelector('#extraDeduct'),
       final: this.root.querySelector('#calcFinal'),
-      margin: this.root.querySelector('#calcMargin'),
+      roi: this.root.querySelector('#calcRoi'),
       finalBox: this.root.querySelector('#calcFinalBox'),
       hint: this.root.querySelector('#calcHint'),
       reset: this.root.querySelector('#calcReset'),
@@ -201,7 +201,7 @@ export class CalculatorView {
   }
 
   /**
-   * Пересчитывает чистую прибыль и маржу.
+   * Пересчитывает чистую прибыль и доходность закупки.
    * Все изменения выполняются сразу, без кнопки «Рассчитать».
    */
   recalculate() {
@@ -213,7 +213,7 @@ export class CalculatorView {
 
     if (!result) {
       this.dom.final.textContent = '0,00 ₽';
-      this.setRow(this.dom.margin, '—');
+      this.setRow(this.dom.roi, '—');
       this.dom.finalBox.classList.remove('is-negative');
       this.dom.hint.hidden = true;
       return;
@@ -222,13 +222,13 @@ export class CalculatorView {
     this.dom.final.textContent = formatMoney(result.final);
     const hasPurchase = Number.isFinite(extraRaw) && result.extraDeduct > 0;
     const formatPercent = (value) => `${round2(value).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
-    this.setRow(this.dom.margin, hasPurchase ? formatPercent(result.final / result.amount * 100) : '—');
+    this.setRow(this.dom.roi, hasPurchase ? formatPercent(result.final * 100 / result.extraDeduct) : '—');
     this.dom.finalBox.classList.toggle('is-negative', result.final < 0);
     this.dom.hint.hidden = result.amount >= MIN_TABLE_AMOUNT;
   }
 
   /**
-   * Записывает значение маржи.
+   * Записывает значение доходности.
    * @param {HTMLElement} row
    * @param {string} text
    */

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Playerok Heelper",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Калькулятор комиссий Playerok и конвертер валют в боковой панели Firefox.",
   "author": "Playerok Heelper",
   "browser_specific_settings": {

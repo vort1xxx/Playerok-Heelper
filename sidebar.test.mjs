@@ -15,6 +15,7 @@ const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.le
 for(const id of ids)nodes.set(id,new N());
 assert.equal(ids.some(id=>id.startsWith('calcRow')||id==='calcPercentValue'),false);
 assert.equal((html.match(/class="breakdown__row"/g)||[]).length,1);
+assert.match(html,/Доходность закупки<\/span>/);
 const nav=[...html.matchAll(/data-tab="([^"]+)"/g)].map(m=>new N({dataset:{tab:m[1]}}));
 const radios=[10,20].map(v=>new N({value:String(v),checked:v===10}));
 const rows=['RUB','USD','KZT'].map(currency=>new N({dataset:{currency}}));
@@ -27,7 +28,7 @@ globalThis.browser={storage:{local:{get:async k=>Object.fromEntries((Array.isArr
 await import('./sidebar.js');
 await new Promise(r=>setImmediate(r));
 assert.equal(data.settings.lastTab,'calculator');assert.deepEqual(nav.map(n=>n.dataset.tab),['calculator','currency','settings']);assert.ok(nodes.get('view-calculator').classList.contains('is-active'));
-assert.match(nodes.get('calcFinal').textContent,/211,08/);assert.match(nodes.get('calcMargin').textContent,/24,98%/);
+assert.match(nodes.get('calcFinal').textContent,/211,08/);assert.match(nodes.get('calcRoi').textContent,/42,22%/);
 assert.equal(banners.length,0);
 for(const tab of ['currency','settings','products','templates','calculator']){
  await listeners[0]({type:'heelper:switch-tab',tab});
@@ -37,6 +38,6 @@ for(const tab of ['currency','settings','products','templates','calculator']){
 const {store}=await import('./storage.js');assert.equal(data.templates[0].text,'saved');assert.equal(data.products[0].name,'saved item');
 const backup=await store.exportAll();assert.equal(backup.data.templates[0].text,'saved');assert.equal(backup.data.products[0].name,'saved item');
 const m=JSON.parse(await fs.readFile(new URL('./manifest.json',import.meta.url),'utf8'));
-assert.equal(m.browser_specific_settings.gecko.id,'playerok-heelper@example.com');assert.equal(m.version,'1.0.7');assert.deepEqual(Object.keys(m.commands),['_execute_sidebar_action','open-calculator']);
+assert.equal(m.browser_specific_settings.gecko.id,'playerok-heelper@example.com');assert.equal(m.version,'1.0.8');assert.deepEqual(Object.keys(m.commands),['_execute_sidebar_action','open-calculator']);
 assert.equal((await fs.readdir(new URL('.',import.meta.url))).some(x=>['products.js','templates.js'].includes(x)),false);
 console.log('Sidebar, legacy migration, commands, data backups, manifest: PASS');
